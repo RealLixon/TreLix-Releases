@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'RealLixon/TreLix-Releases' && github.ref == 'refs/tags/v1.1.1'
+    if: github.repository == 'RealLixon/TreLix-Releases' && github.ref == 'refs/tags/v1.1.2'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,13 +25,13 @@ jobs:
           git restore --source=FETCH_HEAD --worktree -- release/
           cd release
           test "$(find . -mindepth 1 | wc -l)" = 3
-          for name in TreLix.update TreLixLauncher-1.1.1.0.exe TreLix-Launcher-1.1.1-Spieler.zip; do
+          for name in TreLix.update TreLixLauncher-1.1.2.0.exe TreLix-Launcher-1.1.2-Spieler.zip; do
             test -f "$name" && test ! -L "$name" || exit 1
           done
           sha256sum --strict -c - <<'HASHES'
-          f146c2ad81e0e3f0fe5af75171ddb065a64d39a90c504a68755aeed30f0ca05f  TreLix.update
-          b05537c6e6f754ef35b70729e325f52b3b3943b392769abe5bf611adbe34d340  TreLixLauncher-1.1.1.0.exe
-          7ed097eaa368cc2063d68ef16ea94b7f18b50cf8e3600d6b4380f801c6897130  TreLix-Launcher-1.1.1-Spieler.zip
+          7657e88ce607d878d323b74fe3a224dbbc250368d9201a0a126f4efd192cd873  TreLix.update
+          f07b13979112ddafd01896d44c8f9e5150719e7df46c05a0ac285a1156f62b85  TreLixLauncher-1.1.2.0.exe
+          fb9cf309aa8dcb706b39973839d8fcd87f0772c5762292e4f5032bfe2918dd79  TreLix-Launcher-1.1.2-Spieler.zip
           HASHES
       - name: Entwurf prüfen und als aktuell freigeben
         shell: bash
@@ -41,7 +41,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag='v1.1.1'
+          tag='v1.1.2'
           api="repos/$GH_REPO"
           current() {
             test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
@@ -55,13 +55,13 @@ jobs:
             [[ "$old" != "$tag" ]]
             test "$(printf '%s\n' "$tag" "$old" | LC_ALL=C sort -V | tail -1)" = "$tag"
           done <<< "$prior"
-          gh release create "$tag" --draft --verify-tag --title "TreLix Launcher 1.1.1" \
-            --notes "Windows x64. Für die Erstinstallation das Spieler-ZIP vollständig entpacken und TreLixLauncher.exe starten. Der Launcher prüft die signierten Updates." \
-            TreLix.update TreLixLauncher-1.1.1.0.exe TreLix-Launcher-1.1.1-Spieler.zip
-          id="$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name == "v1.1.1" and .draft == true) | .id')"
+          gh release create "$tag" --draft --verify-tag --title "TreLix Launcher 1.1.2" \
+            --notes "Testupdate mit MP 0.5.6. Unter Updates stehen Paketstand und installierte MP-Version getrennt. Für das Mod-Update GTA schließen und über TreLix starten. Die Spielsynchronisation bleibt unverändert. Windows x64. Für die Erstinstallation das Spieler-ZIP vollständig entpacken und TreLixLauncher.exe starten. Der Launcher prüft die signierten Updates." \
+            TreLix.update TreLixLauncher-1.1.2.0.exe TreLix-Launcher-1.1.2-Spieler.zip
+          id="$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name == "v1.1.2" and .draft == true) | .id')"
           [[ "$id" =~ ^[0-9]+$ ]]
           assets="$(gh api "$api/releases/$id/assets" --jq '.[] | [.name,.state,.digest] | join(" ")' | LC_ALL=C sort)"
-          expected="$(printf '%s\n' 'TreLix.update uploaded sha256:f146c2ad81e0e3f0fe5af75171ddb065a64d39a90c504a68755aeed30f0ca05f' 'TreLixLauncher-1.1.1.0.exe uploaded sha256:b05537c6e6f754ef35b70729e325f52b3b3943b392769abe5bf611adbe34d340' 'TreLix-Launcher-1.1.1-Spieler.zip uploaded sha256:7ed097eaa368cc2063d68ef16ea94b7f18b50cf8e3600d6b4380f801c6897130' | LC_ALL=C sort)"
+          expected="$(printf '%s\n' 'TreLix.update uploaded sha256:7657e88ce607d878d323b74fe3a224dbbc250368d9201a0a126f4efd192cd873' 'TreLixLauncher-1.1.2.0.exe uploaded sha256:f07b13979112ddafd01896d44c8f9e5150719e7df46c05a0ac285a1156f62b85' 'TreLix-Launcher-1.1.2-Spieler.zip uploaded sha256:fb9cf309aa8dcb706b39973839d8fcd87f0772c5762292e4f5032bfe2918dd79' | LC_ALL=C sort)"
           test "$assets" = "$expected"
           current
           gh api --method PATCH "$api/releases/$id" -F draft=false -f make_latest=true --jq .html_url

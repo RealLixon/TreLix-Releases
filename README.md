@@ -1,8 +1,8 @@
 # TreLix Launcher für Windows
 
-[Spielerpaket herunterladen](https://github.com/RealLixon/TreLix-Releases/releases/download/v1.1.1/TreLix-Launcher-1.1.1-Spieler.zip) · [Alle Versionen](https://github.com/RealLixon/TreLix-Releases/releases)
+[Spielerpaket herunterladen](https://github.com/RealLixon/TreLix-Releases/releases/download/v1.1.2/TreLix-Launcher-1.1.2-Spieler.zip) · [Alle Versionen](https://github.com/RealLixon/TreLix-Releases/releases)
 
-Die Version **1.1.1** ist für private Multiplayer-Runden auf Windows x64 gedacht. Beide Spieler brauchen ihre eigene Spielinstallation mit kompatiblem Vodka Continued und VISE.
+Die Version **1.1.2** ist für private Multiplayer-Runden auf Windows x64 gedacht. Beide Spieler brauchen ihre eigene Spielinstallation mit kompatiblem Vodka Continued und VISE.
 
 1. Das Spieler-ZIP vollständig in einen eigenen, beschreibbaren Ordner entpacken.
 2. `Start.txt` lesen und `TreLixLauncher.exe` öffnen.
@@ -12,13 +12,17 @@ Die Version **1.1.1** ist für private Multiplayer-Runden auf Windows x64 gedach
 
 **Beitreten** – Den Code oder die komplette TreLix-Nachricht im Launcher einfügen. Die sechs Zeichen wechseln alle 30 Minuten und beim erneuten Öffnen des Host-Launchers.
 
+## Testupdate für Launcher 1.1.2 und MP 0.5.6
+
+Unter »Updates« werden die enthaltene und die installierte MP-Version getrennt angezeigt. Bei geschlossenem Spiel kann die Mod über »Installation« oder bei freigegebenem Ordner automatisch beim nächsten Start über TreLix aktualisiert werden. Die Spielsynchronisation bleibt unverändert.
+
 ## Dateien prüfen
 
 | Datei | SHA-256 |
 | --- | --- |
-| `TreLix-Launcher-1.1.1-Spieler.zip` | `7ed097eaa368cc2063d68ef16ea94b7f18b50cf8e3600d6b4380f801c6897130` |
-| `TreLixLauncher-1.1.1.0.exe` | `b05537c6e6f754ef35b70729e325f52b3b3943b392769abe5bf611adbe34d340` |
-| `TreLix.update` | `f146c2ad81e0e3f0fe5af75171ddb065a64d39a90c504a68755aeed30f0ca05f` |
+| `TreLix-Launcher-1.1.2-Spieler.zip` | `fb9cf309aa8dcb706b39973839d8fcd87f0772c5762292e4f5032bfe2918dd79` |
+| `TreLixLauncher-1.1.2.0.exe` | `f07b13979112ddafd01896d44c8f9e5150719e7df46c05a0ac285a1156f62b85` |
+| `TreLix.update` | `7657e88ce607d878d323b74fe3a224dbbc250368d9201a0a126f4efd192cd873` |
 
 Für die Erstinstallation genügt das Spielerpaket. Es enthält die Anleitung und die Lizenztexte. Die beiden anderen Dateien verwendet der Launcher für signierte Updates. Die von GitHub automatisch erzeugten Quellarchive enthalten die Bereitstellungsdateien.
 
