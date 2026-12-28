@@ -1,0 +1,67 @@
+name: TreLix veröffentlichen
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: trelix-public-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'RealLixon/TreLix-Releases' && github.ref == 'refs/tags/v1.1.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Geprüfte Dateien des öffentlichen Tags lesen
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 --no-tags "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git restore --source=FETCH_HEAD --worktree -- release/
+          cd release
+          test "$(find . -mindepth 1 | wc -l)" = 3
+          for name in TreLix.update TreLixLauncher-1.1.1.0.exe TreLix-Launcher-1.1.1-Spieler.zip; do
+            test -f "$name" && test ! -L "$name" || exit 1
+          done
+          sha256sum --strict -c - <<'HASHES'
+          f146c2ad81e0e3f0fe5af75171ddb065a64d39a90c504a68755aeed30f0ca05f  TreLix.update
+          b05537c6e6f754ef35b70729e325f52b3b3943b392769abe5bf611adbe34d340  TreLixLauncher-1.1.1.0.exe
+          7ed097eaa368cc2063d68ef16ea94b7f18b50cf8e3600d6b4380f801c6897130  TreLix-Launcher-1.1.1-Spieler.zip
+          HASHES
+      - name: Entwurf prüfen und als aktuell freigeben
+        shell: bash
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag='v1.1.1'
+          api="repos/$GH_REPO"
+          current() {
+            test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+            test "$(gh api "$api/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          }
+          current
+          prior="$(gh api --paginate "$api/releases?per_page=100" --jq '.[].tag_name')"
+          while IFS= read -r old; do
+            [[ -z "$old" ]] && continue
+            [[ "$old" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            [[ "$old" != "$tag" ]]
+            test "$(printf '%s\n' "$tag" "$old" | LC_ALL=C sort -V | tail -1)" = "$tag"
+          done <<< "$prior"
+          gh release create "$tag" --draft --verify-tag --title "TreLix Launcher 1.1.1" \
+            --notes "Windows x64. Für die Erstinstallation das Spieler-ZIP vollständig entpacken und TreLixLauncher.exe starten. Der Launcher prüft die signierten Updates." \
+            TreLix.update TreLixLauncher-1.1.1.0.exe TreLix-Launcher-1.1.1-Spieler.zip
+          id="$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name == "v1.1.1" and .draft == true) | .id')"
+          [[ "$id" =~ ^[0-9]+$ ]]
+          assets="$(gh api "$api/releases/$id/assets" --jq '.[] | [.name,.state,.digest] | join(" ")' | LC_ALL=C sort)"
+          expected="$(printf '%s\n' 'TreLix.update uploaded sha256:f146c2ad81e0e3f0fe5af75171ddb065a64d39a90c504a68755aeed30f0ca05f' 'TreLixLauncher-1.1.1.0.exe uploaded sha256:b05537c6e6f754ef35b70729e325f52b3b3943b392769abe5bf611adbe34d340' 'TreLix-Launcher-1.1.1-Spieler.zip uploaded sha256:7ed097eaa368cc2063d68ef16ea94b7f18b50cf8e3600d6b4380f801c6897130' | LC_ALL=C sort)"
+          test "$assets" = "$expected"
+          current
+          gh api --method PATCH "$api/releases/$id" -F draft=false -f make_latest=true --jq .html_url
