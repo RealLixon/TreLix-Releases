@@ -1,4 +1,4 @@
-name: TRIXON veröffentlichen
+name: VCC veröffentlichen
 on:
   push:
     tags: ['v*']
@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'RealLixon/TreLix-Releases' && github.ref == 'refs/tags/v1.2.1'
+    if: github.repository == 'RealLixon/TreLix-Releases' && github.ref == 'refs/tags/v2.0.0'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,13 +25,13 @@ jobs:
           git restore --source=FETCH_HEAD --worktree -- release/
           cd release
           test "$(find . -mindepth 1 | wc -l)" = 3
-          for name in TreLix.update TreLixLauncher-1.2.1.0.exe TreLix-Launcher-1.2.1-Spieler.zip; do
+          for name in TreLix.update TreLixLauncher-2.0.0.0.exe TreLix-Launcher-2.0.0-Spieler.zip; do
             test -f "$name" && test ! -L "$name" || exit 1
           done
           sha256sum --strict -c - <<'HASHES'
-          084237aff05c8a5abda7eeebffebab8c4a2c0a60cb0782844105a8cad68f5f5f  TreLix.update
-          be3be6e0de9c05a5f59090717871a6149413533091af1e3a2d2f64f15d3c443f  TreLixLauncher-1.2.1.0.exe
-          dd320aeb461b186f6282bcf615f52778a891199c7a648301a1708b993dd49100  TreLix-Launcher-1.2.1-Spieler.zip
+          90ffb39256d47b5150415d3d3c88db5e5c0521596350cc1e74c69579f81a615c  TreLix.update
+          7d3786959b160e5c3ac0b95e695cdac6e493abb1d95e1944129c8db68ca34745  TreLixLauncher-2.0.0.0.exe
+          eaaee48e9cd6e23baf6b7760382c4fac5aa15b47970fe1cd2d68711b82529412  TreLix-Launcher-2.0.0-Spieler.zip
           HASHES
       - name: Entwurf prüfen und als aktuell freigeben
         shell: bash
@@ -41,7 +41,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag='v1.2.1'
+          tag='v2.0.0'
           api="repos/$GH_REPO"
           current() {
             test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
@@ -55,13 +55,33 @@ jobs:
             [[ "$old" != "$tag" ]]
             test "$(printf '%s\n' "$tag" "$old" | LC_ALL=C sort -V | tail -1)" = "$tag"
           done <<< "$prior"
-          gh release create "$tag" --draft --verify-tag --title "TRIXON Launcher 1.2.1 · MP 0.6.0 Test" \
-            --notes "TRIXON ist der neue Name von TreLix. Launcher 1.2.1 und Host 0.4.1 bringen das TRX-Logo und neue Menübeschriftungen. Das Netzwerkmodul bleibt bei 0.6.0. Der bisherige Launcher findet das Update unter „Updates“. Danach GTA schließen und unter „Installation“ die Menüs aktualisieren. Der reine Spielstart funktioniert auch ohne das optionale persönliche Host-Paket. Die Ingame-Darstellung auf zwei PCs ist noch nicht geprüft." \
-            TreLix.update TreLixLauncher-1.2.1.0.exe TreLix-Launcher-1.2.1-Spieler.zip
-          id="$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name == "v1.2.1" and .draft == true) | .id')"
+          cat > "$RUNNER_TEMP/vcc-notes.md" <<'VCC_NOTES'
+          ## VCC 2.0 für Windows
+          
+          **Launcher 2.0.0 · Multiplayer 0.6.2 · Spieler-Host 0.4.3**
+          
+          [Spielerpaket herunterladen](https://github.com/RealLixon/TreLix-Releases/releases/download/v2.0.0/TreLix-Launcher-2.0.0-Spieler.zip) · [Anleitung und Prüfsummen](https://github.com/RealLixon/TreLix-Releases/blob/v2.0.0/README.md)
+          
+          **Update von TreLix und TRIXON**  
+          GTA und Vodka schließen. Im bisherigen Launcher unter **Updates** nach der neuen Version suchen und die Installation bestätigen. Nach dem Neustart im **Systemcheck** MP 0.6.2 und Host 0.4.3 kontrollieren. Falls nötig unter **Module verwalten** installieren. Wer bereits die lokale Vorschau 2.0.0.0 hat, erhält für dieselbe Versionsnummer kein neues Angebot.
+          
+          **Neu in VCC**
+          - Spielstart, Schließen und Vodka im Launcher. Lobby erstellen oder mit sechs Zeichen beitreten.
+          - **Einfg** öffnet Multiplayer, **Ende** die Verwaltung für Berechtigte.
+          - Getrennte Aufnahme- und Ausgabegeräte für den Sprachchat. **T** zum Sprechen halten.
+          - Überarbeitete Schussmeldungen, Sprungabläufe, Radkontakt beim Einstieg und Heckklappenabgleich.
+          
+          **Multiplayer ist eine Testversion.** Unter Paketverlust können Schüsse fehlen. Räumlicher Originalton, Schusslöcher, Sprünge, Fahrzeugphysik und Sprachqualität sind mit dieser Fassung auf zwei echten PCs noch nicht bestätigt. Bitte vor dem Test den Spielfortschritt sichern.
+          
+          Für einen neuen Spieler genügt die ZIP. GTA VI, Vodka Continued und VISE werden separat benötigt. Die EXE und TreLix.update sind für den automatischen Updateweg bestimmt.
+          VCC_NOTES
+          gh release create "$tag" --draft --verify-tag --title "VCC Launcher 2.0.0 · MP 0.6.2 · Host 0.4.3" \
+            --notes-file "$RUNNER_TEMP/vcc-notes.md" \
+            TreLix.update TreLixLauncher-2.0.0.0.exe TreLix-Launcher-2.0.0-Spieler.zip
+          id="$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name == "v2.0.0" and .draft == true) | .id')"
           [[ "$id" =~ ^[0-9]+$ ]]
           assets="$(gh api "$api/releases/$id/assets" --jq '.[] | [.name,.state,.digest] | join(" ")' | LC_ALL=C sort)"
-          expected="$(printf '%s\n' 'TreLix.update uploaded sha256:084237aff05c8a5abda7eeebffebab8c4a2c0a60cb0782844105a8cad68f5f5f' 'TreLixLauncher-1.2.1.0.exe uploaded sha256:be3be6e0de9c05a5f59090717871a6149413533091af1e3a2d2f64f15d3c443f' 'TreLix-Launcher-1.2.1-Spieler.zip uploaded sha256:dd320aeb461b186f6282bcf615f52778a891199c7a648301a1708b993dd49100' | LC_ALL=C sort)"
+          expected="$(printf '%s\n' 'TreLix.update uploaded sha256:90ffb39256d47b5150415d3d3c88db5e5c0521596350cc1e74c69579f81a615c' 'TreLixLauncher-2.0.0.0.exe uploaded sha256:7d3786959b160e5c3ac0b95e695cdac6e493abb1d95e1944129c8db68ca34745' 'TreLix-Launcher-2.0.0-Spieler.zip uploaded sha256:eaaee48e9cd6e23baf6b7760382c4fac5aa15b47970fe1cd2d68711b82529412' | LC_ALL=C sort)"
           test "$assets" = "$expected"
           current
           gh api --method PATCH "$api/releases/$id" -F draft=false -f make_latest=true --jq .html_url
