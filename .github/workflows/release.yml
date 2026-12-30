@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'RealLixon/TreLix-Releases' && github.ref == 'refs/tags/v2.0.0'
+    if: github.repository == 'RealLixon/TreLix-Releases' && github.ref == 'refs/tags/v2.0.4'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,13 +25,13 @@ jobs:
           git restore --source=FETCH_HEAD --worktree -- release/
           cd release
           test "$(find . -mindepth 1 | wc -l)" = 3
-          for name in TreLix.update TreLixLauncher-2.0.0.0.exe TreLix-Launcher-2.0.0-Spieler.zip; do
+          for name in TreLix.update TreLixLauncher-2.0.4.0.exe TreLix-Launcher-2.0.4-Spieler.zip; do
             test -f "$name" && test ! -L "$name" || exit 1
           done
           sha256sum --strict -c - <<'HASHES'
-          90ffb39256d47b5150415d3d3c88db5e5c0521596350cc1e74c69579f81a615c  TreLix.update
-          7d3786959b160e5c3ac0b95e695cdac6e493abb1d95e1944129c8db68ca34745  TreLixLauncher-2.0.0.0.exe
-          eaaee48e9cd6e23baf6b7760382c4fac5aa15b47970fe1cd2d68711b82529412  TreLix-Launcher-2.0.0-Spieler.zip
+          6032fa0b1891c46e5c08beaedebd5619d5e72a35b13dbfb061c260117936e458  TreLix.update
+          865e950bedcf285436553e0e600f3af52532bb92d09e1b818e4fc656305c130d  TreLixLauncher-2.0.4.0.exe
+          d7ebbd7e53d8b0fa390d454da70ce5ae0d48a236276b7107a1230179a287c7fc  TreLix-Launcher-2.0.4-Spieler.zip
           HASHES
       - name: Entwurf prüfen und als aktuell freigeben
         shell: bash
@@ -41,7 +41,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag='v2.0.0'
+          tag='v2.0.4'
           api="repos/$GH_REPO"
           current() {
             test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
@@ -56,32 +56,25 @@ jobs:
             test "$(printf '%s\n' "$tag" "$old" | LC_ALL=C sort -V | tail -1)" = "$tag"
           done <<< "$prior"
           cat > "$RUNNER_TEMP/vcc-notes.md" <<'VCC_NOTES'
-          ## VCC 2.0 für Windows
-          
-          **Launcher 2.0.0 · Multiplayer 0.6.2 · Spieler-Host 0.4.3**
-          
-          [Spielerpaket herunterladen](https://github.com/RealLixon/TreLix-Releases/releases/download/v2.0.0/TreLix-Launcher-2.0.0-Spieler.zip) · [Anleitung und Prüfsummen](https://github.com/RealLixon/TreLix-Releases/blob/v2.0.0/README.md)
-          
-          **Update von TreLix und TRIXON**  
-          GTA und Vodka schließen. Im bisherigen Launcher unter **Updates** nach der neuen Version suchen und die Installation bestätigen. Nach dem Neustart im **Systemcheck** MP 0.6.2 und Host 0.4.3 kontrollieren. Falls nötig unter **Module verwalten** installieren. Wer bereits die lokale Vorschau 2.0.0.0 hat, erhält für dieselbe Versionsnummer kein neues Angebot.
-          
-          **Neu in VCC**
-          - Spielstart, Schließen und Vodka im Launcher. Lobby erstellen oder mit sechs Zeichen beitreten.
-          - **Einfg** öffnet Multiplayer, **Ende** die Verwaltung für Berechtigte.
-          - Getrennte Aufnahme- und Ausgabegeräte für den Sprachchat. **T** zum Sprechen halten.
-          - Überarbeitete Schussmeldungen, Sprungabläufe, Radkontakt beim Einstieg und Heckklappenabgleich.
-          
-          **Multiplayer ist eine Testversion.** Unter Paketverlust können Schüsse fehlen. Räumlicher Originalton, Schusslöcher, Sprünge, Fahrzeugphysik und Sprachqualität sind mit dieser Fassung auf zwei echten PCs noch nicht bestätigt. Bitte vor dem Test den Spielfortschritt sichern.
-          
-          Für einen neuen Spieler genügt die ZIP. GTA VI, Vodka Continued und VISE werden separat benötigt. Die EXE und TreLix.update sind für den automatischen Updateweg bestimmt.
+          **Launcher 2.0.4.0 · MP 0.8.0 · Spieler-Host 0.6.0 · Kamera4 0.3.0**
+
+          [Spielerpaket herunterladen](https://github.com/RealLixon/TreLix-Releases/releases/download/v2.0.4/TreLix-Launcher-2.0.4-Spieler.zip) · [Anleitung und Prüfsummen](https://github.com/RealLixon/TreLix-Releases/blob/v2.0.4/README.md)
+
+          - **Launcher** – Private Server über den VCC1-Code speichern, Belegung prüfen und mit „Verbinden“ beitreten.
+          - **Multiplayer** – Charaktere auf einem kompatiblen Privatserver speichern und einen gemeinsamen Startpunkt nutzen.
+          - **Ego-Perspektive** – Unter **Mods → Ego-Kamera → Anwenden** installieren. Im Spiel mit **V** durch die Ansichten wechseln. **Strg + F9** beendet die Ego-Ansicht.
+
+          Vor dem Update Spielstand sichern, GTA und Vodka schließen. Im Launcher **Updates** öffnen. Danach im **Systemcheck** MP 0.8.0 und Host 0.6.0 prüfen. Falls nötig über **Module verwalten** installieren.
+
+          **Testversion.** Der Figurenwechsel ist experimentell. Der Abgleich von NPCs, Fahrzeugen und Waffen ist begrenzt. Der vollständige Test im Spiel mit zwei PCs steht noch aus. Spiel, Vodka und VISE sind separat erforderlich.
           VCC_NOTES
-          gh release create "$tag" --draft --verify-tag --title "VCC Launcher 2.0.0 · MP 0.6.2 · Host 0.4.3" \
+          gh release create "$tag" --draft --verify-tag --title "VCC Launcher 2.0.4 · MP 0.8.0 · Ego-Kamera 0.3.0" \
             --notes-file "$RUNNER_TEMP/vcc-notes.md" \
-            TreLix.update TreLixLauncher-2.0.0.0.exe TreLix-Launcher-2.0.0-Spieler.zip
-          id="$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name == "v2.0.0" and .draft == true) | .id')"
+            TreLix.update TreLixLauncher-2.0.4.0.exe TreLix-Launcher-2.0.4-Spieler.zip
+          id="$(gh api --paginate "$api/releases?per_page=100" --jq '.[] | select(.tag_name == "v2.0.4" and .draft == true) | .id')"
           [[ "$id" =~ ^[0-9]+$ ]]
           assets="$(gh api "$api/releases/$id/assets" --jq '.[] | [.name,.state,.digest] | join(" ")' | LC_ALL=C sort)"
-          expected="$(printf '%s\n' 'TreLix.update uploaded sha256:90ffb39256d47b5150415d3d3c88db5e5c0521596350cc1e74c69579f81a615c' 'TreLixLauncher-2.0.0.0.exe uploaded sha256:7d3786959b160e5c3ac0b95e695cdac6e493abb1d95e1944129c8db68ca34745' 'TreLix-Launcher-2.0.0-Spieler.zip uploaded sha256:eaaee48e9cd6e23baf6b7760382c4fac5aa15b47970fe1cd2d68711b82529412' | LC_ALL=C sort)"
+          expected="$(printf '%s\n' 'TreLix.update uploaded sha256:6032fa0b1891c46e5c08beaedebd5619d5e72a35b13dbfb061c260117936e458' 'TreLixLauncher-2.0.4.0.exe uploaded sha256:865e950bedcf285436553e0e600f3af52532bb92d09e1b818e4fc656305c130d' 'TreLix-Launcher-2.0.4-Spieler.zip uploaded sha256:d7ebbd7e53d8b0fa390d454da70ce5ae0d48a236276b7107a1230179a287c7fc' | LC_ALL=C sort)"
           test "$assets" = "$expected"
           current
           gh api --method PATCH "$api/releases/$id" -F draft=false -f make_latest=true --jq .html_url
