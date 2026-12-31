@@ -1,8 +1,14 @@
 # VCC · Vice City Connected
 
-[**Spielerpaket für Windows x64**](https://github.com/RealLixon/TreLix-Releases/releases/download/v2.0.5/TreLix-Launcher-2.0.5-Spieler.zip) · [Alle Versionen](https://github.com/RealLixon/TreLix-Releases/releases)
+[**Spielerpaket für Windows x64**](https://github.com/RealLixon/TreLix-Releases/releases/download/v2.0.6/TreLix-Launcher-2.0.6-Spieler.zip) · [Alle Versionen](https://github.com/RealLixon/TreLix-Releases/releases)
 
-**Launcher 2.0.5.0 · Multiplayer 0.8.0 · Spieler-Host 0.6.0 · Kamera4 0.3.0**
+**Launcher 2.0.6.0 · Multiplayer 0.8.0 · Spieler-Host 0.6.0 · Kamera4 0.3.0**
+
+## Nach einem Vodka-Update
+
+VCC 2.0.6 behebt die Versionssperre bei Vodka Continued 1.1.5. Innerhalb von 1.x benötigt VCC mindestens 1.1.2, FasterMP mindestens 1.1.4. Der Systemcheck prüft weiterhin die Spielprofile und VISE für klassisches VCC MP. Die Startvorschau für FasterMP wird separat geprüft.
+
+Beende GTA und Vodka. Öffne im Launcher **Updates** und aktualisiere VCC. Wähle anschließend **Systemcheck → Erneut prüfen**. Wenn „System bereit“ erscheint, kannst du deine bisherigen Module behalten.
 
 ## FasterMP
 
@@ -32,14 +38,14 @@ Mit **Einfg** das Multiplayer-Menü öffnen. Unter **Charakter** die Figur erste
 
 ## Voraussetzungen für VCC MP
 
-Windows x64 mit .NET Framework 4.8, eigene Spielinstallation mit Profil 1.0.2.1, Vodka Continued 1.1.2 oder 1.1.3, VISE 1.1.0 und für den Privatserver ein kompatibler MP-0.8.0-Server. Spiel, Vodka und VISE sind separat erforderlich. VCC ist ein unabhängiges Community-Projekt.
+Windows x64 mit .NET Framework 4.8, eigene Spielinstallation mit Profil 1.0.2.1, Vodka Continued 1.x ab 1.1.2, VISE 1.1.0 und für den Privatserver ein kompatibler MP-0.8.0-Server. Spiel, Vodka und VISE sind separat erforderlich. VCC ist ein unabhängiges Community-Projekt.
 
 ## SHA-256
 
 | Datei | Prüfsumme |
 | --- | --- |
-| `TreLix-Launcher-2.0.5-Spieler.zip` | `7bf1f8d32fa8ec402e8e30fced7c693bda2b896a93a82b2542b40130b51b2253` |
-| `TreLixLauncher-2.0.5.0.exe` | `5d570308f6af58de857dc2f76f76711805f15c5696005aef07bb7be53c455a66` |
-| `TreLix.update` | `70a84579f36eb41feb227f21b24c257b753180fb4affd1c8ede6fc35c4b0553e` |
+| `TreLix-Launcher-2.0.6-Spieler.zip` | `920a8689bf62f933f8dde741b08d18f2659ccf0597119e653b5b9c9801d6387c` |
+| `TreLixLauncher-2.0.6.0.exe` | `3d9000b306601b7f32ad6dd16cb899e4dd49b381ac5e29ad0dc4ce357172895d` |
+| `TreLix.update` | `431b42f63d51b95a7271eac7c86918315a0a4ef5a27a14f4cdb107ea8ceebefb` |
 
 Für die Erstinstallation genügt die ZIP. Der Launcher prüft den signierten Update-Index und die Prüfsumme der EXE. Die EXE hat keine Windows-Code-Signatur.
